@@ -33,12 +33,12 @@ model Patient {
   petName      String                 
   age          Int?
   breed        String
-  createdAt    DateTime(precision: 6) @default(now())
-  cuid         String                 @unique
+  createdAt    DateTime(precision: 6) @onCreate(now()) 
+  cuid         String               @unique @onCreate(cuid(2))
   ownerId      Int
   species      String
-  updatedAt    DateTime(precision: 6)
-  appointments Appointment[]
+  updatedAt    DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
+  appointments Appointment[] 
   owner        Owner                  @relation(fields: [ownerId], references: [id], map: "Patient_ownerId_fkey")
 
   @@index([ownerId], name: "Patient_ownerId_idx")
@@ -79,8 +79,8 @@ model Vet {
 
 model Appointment {
   id             Int                    @id(map: "Appointment_pkey") @default(autoincrement())
-  cuid           String                 @unique(map: "Appointment_cuid_key")
-  date           DateTime(precision: 6)
+  cuid           String                 @unique(map: "Appointment_cuid_key") @onCreate(cuid(2))
+  date           DateTime(precision: 6) 
   patientID      Int
   reason         String
   status         AppointmentStatus           @default(PENDING)
@@ -97,14 +97,14 @@ model Appointment {
 model MedicalRecord {
   id            Int                     @id(map: "MedicalRecord_pkey") @default(autoincrement())
   appointmentID Int
-  createdAt     DateTime(precision: 6)  @default(now())
-  cuid          String                  @unique(map: "MedicalRecord_cuid_key")
+  createdAt     DateTime(precision: 6)  @onCreate(now()) @onUpdate(now())
+  cuid          String                  @unique(map: "MedicalRecord_cuid_key") @onCreate(cuid(2))
   diagnosis     String?
   instructions  String?
   nextVisitDate DateTime(precision: 6)?
   notes         String?
   treatment     String?
-  updatedAt     DateTime(precision: 6)
+  updatedAt     DateTime(precision: 6)   @onCreate(now()) @onUpdate(now())
   attachments   Attachment[]
   appointment   Appointment             @relation(fields: [appointmentID], references: [id], map: "MedicalRecord_appointmentID_fkey")
 
@@ -113,10 +113,10 @@ model MedicalRecord {
 
 model Attachment {
   id            Int                    @id(map: "Attachment_pkey") @default(autoincrement())
-  cuid          String                 @unique(map: "Attachment_cuid_key")
+  cuid          String                 @unique(map: "Attachment_cuid_key") @onCreate(cuid(2)) 
   medRecID      Int
   type         String?                @map("type")
-  uploadedAt    DateTime(precision: 6) @default(now())
+  uploadedAt    DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
   url           String
   medicalRecord MedicalRecord          @relation(fields: [medRecID], references: [id], map: "Attachment_medRecID_fkey")
 
@@ -125,7 +125,7 @@ model Attachment {
 
 model Product {
   id           Int                    @id(map: "Product_pkey") @default(autoincrement())
-  cuid         String                 @unique(map: "Product_cuid_key")
+  cuid         String                 @unique(map: "Product_cuid_key") @onCreate(cuid(2))
   expiryDate   DateTime(precision: 6)
   isActive     Boolean                @default(true)
   minimumStock Int                    @default(5)
@@ -139,7 +139,7 @@ model InvLog {
   id            Int                    @id(map: "InvLog_pkey") @default(autoincrement())
   action       Action
   changedAmount String?
-  cuid          String                 @unique(map: "InvLog_cuid_key")
+  cuid          String                 @unique(map: "InvLog_cuid_key") @onCreate(cuid(2)) 
   method        ActionMethod
   prdctID       Int
   timestamp     DateTime(precision: 6) @default(now())

@@ -150,7 +150,7 @@ if (!comphash){
   throw new Error('Invalid credentials');
 }
 const payload ={
-sub:loggedIn.id,
+user:loggedIn.id,
 role:loggedIn.role,
 }
 
@@ -213,7 +213,7 @@ const owner = await tx.orm.public.Owner.create({
 
 return { message: 'owner registered successfully',
   userUN: user.username,
-  clinicNID: owner.nid,}
+OwnerNID: owner.nid,}
 
   })
 
