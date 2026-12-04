@@ -14,16 +14,25 @@ import {
   ValidateNested,
   IsDefined,
   isNotEmpty,
+  IsBoolean,
+  IsInt,
 } from 'class-validator';
 
 import { Type } from 'class-transformer';
 import { isString } from '@nestjs/common/internal';
 
 export class AddOwner {
-
+  @IsString()
+  @IsNotEmpty()
 name!:string
+  @IsString()
+  @IsNotEmpty()
 address:string
+  @IsBoolean()
 isGuest:boolean
+
+  @IsString()
+  @IsNotEmpty()
 nid:string
 
 @IsPhoneNumber('DZ')
@@ -33,11 +42,20 @@ phone!:string
 }
 
 export class AddPatientDTO {
-
-  petName!:string                 
+  @IsString()
+  @IsNotEmpty()
+  petName!:string    
+    @IsInt()
+  @Min(0)             
   age!:number
+    @IsString()
+  @IsNotEmpty()
   breed!:string
+    @IsString()
+  @IsNotEmpty()
   species!:string   
+  @ValidateNested()
+  @Type(()=> AddOwner)
   owner!:AddOwner
 
 }
