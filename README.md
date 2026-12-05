@@ -1,118 +1,237 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+HelioVet 2.0
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A veterinary practice management backend built with TypeScript, NestJS and PostgreSQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+HelioVet is a veterinary management application designed to organize veterinary clinics, veterinarians, pet owners and their patients through a structured backend API.
 
-## Description
+The project focuses on backend architecture, authentication, data modelling, relational database management and access-controlled API development.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+«Status: Work in progress. Some modules and database models are still under development.»
 
-## Project setup
+Tech Stack
 
-```bash
-$ pnpm install
-```
+Technology| Purpose
+TypeScript 6| Primary development language
+Node.js| Runtime
+NestJS 12| Backend framework
+PostgreSQL| Relational database
+Prisma ORM 8 (RC)| Database access and data contracts
+JWT| Authentication
+Passport| Authentication integration
+bcrypt| Password hashing
+class-validator| Request validation
+class-transformer| DTO transformation
+pnpm| Package management
 
-## Compile and run the project
+Architecture
 
-```bash
-# development
-$ pnpm run start
+The application follows NestJS's modular architecture, separating responsibilities into dedicated modules.
 
-# watch mode
-$ pnpm run start:dev
+Current modules include:
 
-# production mode
-$ pnpm run start:prod
-```
+- Authentication: Registration, login, password hashing and JWT authentication.
+- Patients: Patient creation and owner relationships.
+- Prisma: Database client initialization and database access.
 
-## Run tests
+The database layer uses Prisma ORM 8's contract-based approach. The database contract defines models and relationships, while generated contract files provide the application with typed database access.
 
-```bash
-# unit tests
-$ pnpm run test
+Implemented Features
 
-# e2e tests
-$ pnpm run test:e2e
+Authentication and Authorization
 
-# test coverage
-$ pnpm run test:cov
-```
+- Clinic registration.
+- Pet owner registration.
+- Email-based authentication.
+- Password hashing and verification using bcrypt.
+- JWT-based authentication.
+- Protected routes using a custom NestJS authentication guard.
+- Duplicate account checks for email, username and phone number.
 
-## Deployment
+Clinic Registration
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Clinic registration is handled as a database transaction.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+The registration process creates the associated records:
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
+1. User account.
+2. Clinic profile.
+3. Working schedule.
+4. Clinic location.
+5. Veterinarian profile.
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+This keeps the related registration records within a single transactional operation.
 
-## Observability
+Newly registered clinics receive a "PENDING" status.
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+Pet Owners and Patients
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+The application models pet owners independently from user accounts, allowing the database to represent both registered and guest owners.
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+Patient records are associated with owners through relational database relationships.
 
-This project is already instrumented. Create a free account at [observe.nestjs.com](https://observe.nestjs.com), add an application, and paste the generated app key and secret into the `ObserveModule.forRoot()` call in `src/app.module.ts`.
+The patient module also contains the beginnings of access-controlled patient retrieval and profile management.
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+Database Design
 
-## Resources
+The database contract currently defines the following models:
 
-Check out a few resources that may come in handy when working with NestJS:
+Model| Responsibility
+User| Authentication and account information
+Owner| Pet owner information
+Clinic| Veterinary clinic information
+Vet| Veterinarian profiles
+Patient| Animal patient records
+Appointment| Appointment information
+MedicalRecord| Medical history and treatment information
+Attachment| Medical record attachments
+Product| Clinic inventory products
+InvLog| Inventory activity logs
+Location| Clinic location information
+WorkingSchedule| Clinic working hours
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+The schema also defines enumerations for user roles, clinic status, appointment status, inventory actions and days of the week.
 
-## Support
+API
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+The current authentication routes are:
 
-## Stay in touch
+Method| Endpoint| Description
+POST| "/auth/register/clinic"| Register a veterinary clinic
+POST| "/auth/register/owner"| Register a pet owner
+POST| "/auth/login"| Authenticate an account
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+The patient module includes a protected creation route:
 
-## License
+Method| Endpoint| Access
+POST| "/patients"| Authenticated users
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Protected endpoints use JWT authentication through the "Authorization" header:
+
+Authorization: Bearer <your-jwt-token>
+
+Request Validation
+
+The application uses NestJS's global "ValidationPipe" with:
+
+- "whitelist": Removes properties that are not defined in the DTO.
+- "forbidNonWhitelisted": Rejects requests containing unexpected properties.
+- "transform": Transforms incoming payloads into their corresponding DTO classes.
+
+This helps maintain consistent request structures and prevents unexpected properties from entering application logic.
+
+Getting Started
+
+Requirements
+
+- Node.js
+- pnpm
+- PostgreSQL 15 or newer
+
+Installation
+
+Clone the repository:
+
+git clone https://github.com/Kasaivx/HELIOVET2.0.git
+
+cd HELIOVET2.0
+
+Install dependencies:
+
+pnpm install
+
+Environment Configuration
+
+Create a ".env" file in the project root:
+
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/heliovet"
+JWT_SECRET="your-development-secret"
+PORT=3000
+
+Replace the database credentials and JWT secret with your local development values.
+
+Never commit your actual ".env" file.
+
+Database Setup
+
+Initialize the database using the Prisma ORM 8 workflow:
+
+pnpm prisma db init
+
+Generate the database contract artifacts:
+
+pnpm run contract:emit
+
+The main database contract is located at:
+
+src/prisma/contract.prisma
+
+Generated contract files are maintained alongside it.
+
+Running the Application
+
+Development mode:
+
+pnpm run start:dev
+
+Production build:
+
+pnpm run build
+
+Run the compiled application:
+
+pnpm run start:prod
+
+The server listens on port "3000" by default, unless another port is configured.
+
+Development Commands
+
+Command| Description
+"pnpm run start:dev"| Start in watch mode
+"pnpm run build"| Compile the application
+"pnpm run lint"| Run Oxlint
+"pnpm run format"| Format TypeScript files
+"pnpm run test"| Run unit tests
+"pnpm run test:e2e"| Run end-to-end tests
+"pnpm run test:cov"| Generate test coverage
+"pnpm run contract:emit"| Generate Prisma contract artifacts
+
+Project Structure
+
+HELIOVET2.0/
+│
+├── src/
+│   ├── auth/
+│   │   ├── security/
+│   │   ├── auth.module.ts
+│   │   ├── auth.service.ts
+│   │   ├── jwt-auth.guard.ts
+│   │   └── regester.dto.ts
+│   │
+│   ├── controllers/
+│   │   └── auth.controller.ts
+│   │
+│   ├── patients/
+│   │   ├── patients.controller.ts
+│   │   ├── patients.service.ts
+│   │   ├── patients.dto.ts
+│   │   └── patients.module.ts
+│   │
+│   ├── prisma/
+│   │   ├── contract.prisma
+│   │   ├── contract.json
+│   │   ├── contract.d.ts
+│   │   ├── db.ts
+│   │   ├── prisma.module.ts
+│   │   └── prisma.service.ts
+│   │
+│   ├── app.module.ts
+│   └── main.ts
+│
+├── prisma.config.ts
+├── prisma-8.md
+├── package.json
+└── tsconfig.json
+
+License
+
+This project is currently marked as unlicensed ("UNLICENSED") in its package configuration.
