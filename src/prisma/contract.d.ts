@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6b2cd10326d866db1aafb9d6471010b0b32b337c254396ff9db042668327822c'>;
+  StorageHashBase<'fe18beead15f1d9457eb9519ab6477c5472d5abe20b40a66116cba9f4f9622a5'>;
 export type ExecutionHash =
   ExecutionHashBase<'1119e2c58e6333d55f88f4b9fdaa625c9fb59a4390a104aacf72bda74c67a8c1'>;
 export type ProfileHash =
@@ -1096,7 +1096,7 @@ type ContractBase = Omit<
                 readonly nid: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly phone: {
@@ -2066,7 +2066,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly nid: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly phone: {

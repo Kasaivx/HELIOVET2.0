@@ -19,7 +19,7 @@ export class PatientsController {
   @Get()
  
   getPatintRT( @CurrentUser('user') userId:number){
-    return this.patientsService.getPatient
+    return this.patientsService.getPatient(userId)
   }
   @Get(":cuid")
   patientProfileRT(@Param("cuid") cuid:string,
@@ -33,7 +33,7 @@ return this.patientsService.getPatient
 createPatient(
   @Req() req: AuthenticatedRequest,
   @Body() dto:AddPatientDTO){
-
+console.log("route was hit")
  return this.patientsService.creatPatient(dto, req.user.user)
 }
 

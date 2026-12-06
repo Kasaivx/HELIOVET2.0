@@ -3,6 +3,7 @@ import { AddPatientDTO } from './patients.dto.js';
 import { Injectable, NotFoundException,BadRequestException } from '@nestjs/common';
 import { PrismaService } from './../prisma/prisma.service.js';
 import { OnanoidGEN } from '../auth/security/nanoid.service.js';
+import { OWNERregisterDTO } from '../auth/regester.dto.js';
 
 @Injectable()
 export class PatientsService {
@@ -11,12 +12,17 @@ export class PatientsService {
          private readonly PrismaService : PrismaService
     ){}
 
+
 async getPatient(userId:number){
 
     try{
 
     const getfunc = await this.PrismaService.db.orm.public.Patient.where((p)=>p.appointments.some((a)=>a.vet.some({userId}),),).select('petName',"age","breed","species","createdAt").include("owner",(owner)=> owner.select("name","isGuest")).all()
 
+
+console.log("RESULT:", getfunc);
+console.log("TYPE:", typeof getfunc);
+console.log("IS ARRAY:", Array.isArray(getfunc));
 
     if (!getfunc.length){
     throw new NotFoundException('no patients was found')   
@@ -56,6 +62,9 @@ return getprofilefunc
 
 async creatPatient(dto: AddPatientDTO, userId: number){
 
+const nano = OnanoidGEN()
+console.log(nano)
+
     const PN = dto.petName
     const BRD = dto.breed
     const SPCS = dto.species
@@ -63,15 +72,11 @@ async creatPatient(dto: AddPatientDTO, userId: number){
     const OWNR = dto.owner.name
     const isG = dto.owner.isGuest
     const address = dto.owner.address
-    const nid = dto.owner.nid
+    const NID = dto.owner.nid
     const phoneNum = dto.owner.phone /*const cuid = Request.user.cuid*/
 
 
 
-       const FBN = await this.PrismaService.db.orm.public.Owner.where({nid:nid}).first()
-          if (!FBN){
-            throw new BadRequestException('nid was notfound')
-          }   
     
          
     const creatpet = await this.PrismaService.db.orm.public.Patient.create({
@@ -87,23 +92,31 @@ async creatPatient(dto: AddPatientDTO, userId: number){
     phone:phoneNum,
     nid:OnanoidGEN()
 }):(owner) => owner.connect({
-    nid:nid,
-
-})
+    nid:NID!,
 
 
 
+}),
 
-
-
-
-   
 
 
 
 
 
     })
+    const result = await this.PrismaService.db.orm.public.Patient.where
+    ({id:creatpet.id}).include
+    ("owner",
+        (owner)=> owner.select
+        ("name","address","nid","phone","isGuest"))
+        .first()
+    return result
+
+return {message:"patient was created succufully",
+    pet:creatpet,
+    owner:result?.owner
+};
+
 
 }}
 

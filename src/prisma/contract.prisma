@@ -21,7 +21,7 @@ model Owner {
   address  String?
   isGuest  Boolean
   name     String
-  nid      String    @unique
+  nid      String?    @unique
   phone    String
   userId   Int?      @unique
   patients Patient[]

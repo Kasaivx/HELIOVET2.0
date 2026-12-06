@@ -952,7 +952,7 @@
                 }
               },
               "nid": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -2365,7 +2365,7 @@
                 "nid": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "phone": {
                   "codecId": "pg/text@1",
@@ -2946,7 +2946,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "6b2cd10326d866db1aafb9d6471010b0b32b337c254396ff9db042668327822c"
+    "storageHash": "fe18beead15f1d9457eb9519ab6477c5472d5abe20b40a66116cba9f4f9622a5"
   },
   "execution": {
     "executionHash": "1119e2c58e6333d55f88f4b9fdaa625c9fb59a4390a104aacf72bda74c67a8c1",

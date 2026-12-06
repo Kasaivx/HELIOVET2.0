@@ -16,6 +16,7 @@ import {
   isNotEmpty,
   IsBoolean,
   IsInt,
+  IsOptional,
 } from 'class-validator';
 
 import { Type } from 'class-transformer';
@@ -30,11 +31,9 @@ name!:string
 address:string
   @IsBoolean()
 isGuest:boolean
-
-  @IsString()
-  @IsNotEmpty()
-nid:string
-
+@IsString()
+@IsOptional()
+nid?:string
 @IsPhoneNumber('DZ')
 phone!:string
 
