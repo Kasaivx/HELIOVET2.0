@@ -22,6 +22,7 @@ model Owner {
   isGuest  Boolean
   name     String
   nid      String?    @unique
+  gnid     String?     @unique
   phone    String
   userId   Int?      @unique
   patients Patient[]
@@ -31,10 +32,12 @@ model Owner {
 model Patient {
   id           Int                    @id @default(autoincrement())
   petName      String                 
-  age          Int?
+  age          String
   breed        String
   createdAt    DateTime(precision: 6) @onCreate(now()) 
   cuid         String               @unique @onCreate(cuid(2))
+  clinicId      Int
+  clinic       Clinic  @relation(fields: [clinicId],references: [id,])
   ownerId      Int
   species      String
   updatedAt    DateTime(precision: 6) @onCreate(now()) @onUpdate(now())
@@ -54,6 +57,7 @@ model Clinic {
   userId           Int               @unique(map: "Clinic_userId_key")
   location         Location?
   vets             Vet[]
+  patients           Patient[]
   workingSchedules WorkingSchedule[]
   user             User              @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Clinic_userId_fkey")
 

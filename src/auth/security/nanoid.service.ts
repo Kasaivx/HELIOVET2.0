@@ -27,6 +27,14 @@ export function VnanoidGEN(){
 
 }
 
+export function GnanoidGEN(){
+
+const GNID = nanoid(4)
+
+return "G-"+GNID
+
+}
+
 
 
 

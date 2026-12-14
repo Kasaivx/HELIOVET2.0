@@ -1,6 +1,6 @@
-import { Body, Controller, Post, UseGuards,Get,Param,Req} from '@nestjs/common';
+import { Body, Controller, Post, UseGuards,Get,Param,Delete,Patch} from '@nestjs/common';
 import { PatientsService } from './patients.service.js';
-import { AddPatientDTO } from './patients.dto.js';
+import { AddPatientDTO, Editpatinet } from './patients.dto.js';
 import { authJwtGuard } from '../auth/jwt-auth.guard.js';
 import { CurrentUser  } from '../auth/cud.js'
 
@@ -24,17 +24,32 @@ export class PatientsController {
   @Get(":cuid")
   patientProfileRT(@Param("cuid") cuid:string,
  @CurrentUser('user') userId:number){
-return this.patientsService.getPatient
+return this.patientsService.getProfiles(cuid,userId)
 
   }
 
  
 @Post()
 createPatient(
-  @Req() req: AuthenticatedRequest,
+  @CurrentUser('user') userId:number,
   @Body() dto:AddPatientDTO){
-console.log("route was hit")
- return this.patientsService.creatPatient(dto, req.user.user)
+ return this.patientsService.creatPatient(dto, userId)
+}
+
+@Delete(':cuid')
+
+delPatient(@Param("cuid") cuid:string,
+   @CurrentUser('user') userId:number){
+    return this.patientsService.deletePatinte(cuid,userId)
+  }
+
+  @Patch(':cuid')
+  editPatient(@Param('cuid') cuid:string,
+@CurrentUser('user') userId:number,
+@Body() dto:Editpatinet){
+return this.patientsService.updatePatinet(dto,cuid,userId)
+
+
 }
 
 

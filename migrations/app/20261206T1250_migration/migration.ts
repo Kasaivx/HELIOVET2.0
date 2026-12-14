@@ -1,6 +1,6 @@
 #!/usr/bin/env -S node
-import type { Contract as End } from '../../snapshots/4e81cdc979f62ff11e1e41207e0ec258096b368968e40a6a7a1444fe6bbaa536/contract';
-import endContract from '../../snapshots/4e81cdc979f62ff11e1e41207e0ec258096b368968e40a6a7a1444fe6bbaa536/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/0b08eb2d1267ca2e65b50c6eab210505433d1a329f023e6ea08e8579b2e88377/contract';
+import endContract from '../../snapshots/0b08eb2d1267ca2e65b50c6eab210505433d1a329f023e6ea08e8579b2e88377/contract.json' with { type: 'json' };
 import {
   Migration,
   MigrationCLI,
@@ -9,6 +9,7 @@ import {
   fn,
   lit,
   primaryKey,
+  sql,
 } from '@prisma/orm-postgres/migration';
 
 export default class M extends Migration<never, End> {
@@ -22,9 +23,9 @@ export default class M extends Migration<never, End> {
         table: 'Appointment',
         columns: [
           col('cuid', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('date', 'timestamptz', {
+          col('date', 'timestamptz(6)', {
             notNull: true,
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
           col('patientID', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
@@ -37,10 +38,10 @@ export default class M extends Migration<never, End> {
           col('vetID', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
         ],
         constraints: [
-          primaryKey(['id']),
+          primaryKey(['id'], { name: 'Appointment_pkey' }),
           checkExpression(
             'Appointment_status_check_6c2f291b',
-            `"status" IN ('PENDING', 'CONFIRMED', 'INPROGRESS', 'COMPLETED', 'CANCELLED')`,
+            sql`"status" IN ('PENDING', 'CONFIRMED', 'INPROGRESS', 'COMPLETED', 'CANCELLED')`,
           ),
         ],
       }),
@@ -52,23 +53,22 @@ export default class M extends Migration<never, End> {
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
           col('medRecID', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
           col('type', 'text', { codecRef: { codecId: 'pg/text@1' } }),
-          col('uploadedAt', 'timestamptz', {
+          col('uploadedAt', 'timestamptz(6)', {
             notNull: true,
-            default: fn('now()'),
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
           col('url', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
         ],
-        constraints: [primaryKey(['id'])],
+        constraints: [primaryKey(['id'], { name: 'Attachment_pkey' })],
       }),
       this.createTable({
         schema: 'public',
         table: 'Clinic',
         columns: [
+          col('NIN', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('RC', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('clinicname', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
-          col('idCardUrl', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('licenseUrl', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('nid', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('status', 'text', {
             notNull: true,
@@ -81,7 +81,7 @@ export default class M extends Migration<never, End> {
           primaryKey(['id']),
           checkExpression(
             'Clinic_status_check_56005a61',
-            `"status" IN ('PENDING', 'APPROVED', 'REJECTED')`,
+            sql`"status" IN ('PENDING', 'APPROVED', 'REJECTED')`,
           ),
         ],
       }),
@@ -95,17 +95,17 @@ export default class M extends Migration<never, End> {
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
           col('method', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('prdctID', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
-          col('timestamp', 'timestamptz', {
+          col('timestamp', 'timestamptz(6)', {
             notNull: true,
-            default: fn('now()'),
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
           col('vetID', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
         ],
         constraints: [
-          primaryKey(['id']),
-          checkExpression('InvLog_action_check_6c2650b2', `"action" IN ('ADD', 'USE')`),
-          checkExpression('InvLog_method_check_83e8431e', `"method" IN ('MANUAL', 'SCAN')`),
+          primaryKey(['id'], { name: 'InvLog_pkey' }),
+          checkExpression('InvLog_action_check_6c2650b2', sql`"action" IN ('ADD', 'USE')`),
+          checkExpression('InvLog_method_check_83e8431e', sql`"method" IN ('MANUAL', 'SCAN')`),
         ],
       }),
       this.createTable({
@@ -118,33 +118,32 @@ export default class M extends Migration<never, End> {
           col('longitude', 'float8', { codecRef: { codecId: 'pg/float8@1' } }),
           col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
         ],
-        constraints: [primaryKey(['id'])],
+        constraints: [primaryKey(['id'], { name: 'Location_pkey' })],
       }),
       this.createTable({
         schema: 'public',
         table: 'MedicalRecord',
         columns: [
           col('appointmentID', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
-          col('createdAt', 'timestamptz', {
+          col('createdAt', 'timestamptz(6)', {
             notNull: true,
-            default: fn('now()'),
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
           col('cuid', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('diagnosis', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
           col('instructions', 'text', { codecRef: { codecId: 'pg/text@1' } }),
-          col('nextVisitDate', 'timestamptz', {
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+          col('nextVisitDate', 'timestamptz(6)', {
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
           col('notes', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('treatment', 'text', { codecRef: { codecId: 'pg/text@1' } }),
-          col('updatedAt', 'timestamptz', {
+          col('updatedAt', 'timestamptz(6)', {
             notNull: true,
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
         ],
-        constraints: [primaryKey(['id'])],
+        constraints: [primaryKey(['id'], { name: 'MedicalRecord_pkey' })],
       }),
       this.createTable({
         schema: 'public',
@@ -154,7 +153,7 @@ export default class M extends Migration<never, End> {
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
           col('isGuest', 'bool', { notNull: true, codecRef: { codecId: 'pg/bool@1' } }),
           col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('nid', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('nid', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('phone', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('userId', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
         ],
@@ -164,21 +163,21 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'Patient',
         columns: [
-          col('PetName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('age', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
+          col('age', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('breed', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('createdAt', 'timestamptz', {
+          col('clinicId', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
+          col('createdAt', 'timestamptz(6)', {
             notNull: true,
-            default: fn('now()'),
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
           col('cuid', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
           col('ownerId', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
+          col('petName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('species', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('updatedAt', 'timestamptz', {
+          col('updatedAt', 'timestamptz(6)', {
             notNull: true,
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
         ],
         constraints: [primaryKey(['id'])],
@@ -188,9 +187,9 @@ export default class M extends Migration<never, End> {
         table: 'Product',
         columns: [
           col('cuid', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
-          col('expiryDate', 'timestamptz', {
+          col('expiryDate', 'timestamptz(6)', {
             notNull: true,
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
           col('isActive', 'bool', {
@@ -207,16 +206,16 @@ export default class M extends Migration<never, End> {
           col('qr', 'text', { codecRef: { codecId: 'pg/text@1' } }),
           col('quantity', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
         ],
-        constraints: [primaryKey(['id'])],
+        constraints: [primaryKey(['id'], { name: 'Product_pkey' })],
       }),
       this.createTable({
         schema: 'public',
         table: 'User',
         columns: [
-          col('createdAt', 'timestamptz', {
+          col('createdAt', 'timestamptz(6)', {
             notNull: true,
-            default: fn('now()'),
-            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamptz-date@1', typeParams: { precision: 6 } },
           }),
           col('email', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
@@ -227,38 +226,39 @@ export default class M extends Migration<never, End> {
         ],
         constraints: [
           primaryKey(['id']),
-          checkExpression(
-            'User_role_check_bd992476',
-            `"role" IN ('VET', 'STAFF', 'OWNER', 'ADMIN', 'CLINIC')`,
-          ),
+          checkExpression('User_role_check_0748f6ed', sql`"role" IN ('VET', 'OWNER')`),
         ],
       }),
       this.createTable({
         schema: 'public',
         table: 'Vet',
         columns: [
+          col('NIN', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('clinicId', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
           col('fullName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
-          col('phone', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('isSuper', 'bool', { notNull: true, codecRef: { codecId: 'pg/bool@1' } }),
+          col('licenseUrl', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('phone', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('userId', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
         ],
-        constraints: [primaryKey(['id'])],
+        constraints: [primaryKey(['id'], { name: 'Vet_pkey' })],
       }),
       this.createTable({
         schema: 'public',
         table: 'WorkingSchedule',
         columns: [
-          col('EndTime', 'time', { notNull: true, codecRef: { codecId: 'pg/time-temporal@1' } }),
-          col('StartTime', 'time', { notNull: true, codecRef: { codecId: 'pg/time-temporal@1' } }),
+          col('EndTime', 'time', { notNull: true, codecRef: { codecId: 'pg/time-string@1' } }),
+          col('StartTime', 'time', { notNull: true, codecRef: { codecId: 'pg/time-string@1' } }),
           col('WorkingDays', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
           col('clinicid', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
           col('id', 'SERIAL', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
         ],
         constraints: [
-          primaryKey(['id']),
+          primaryKey(['id'], { name: 'WorkingSchedule_pkey' }),
           checkExpression(
             'WorkingSchedule_WorkingDays_check_a8bb9e2d',
-            `"WorkingDays" IN ('MONDAY', 'SUNDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY')`,
+            sql`"WorkingDays" IN ('MONDAY', 'SUNDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY')`,
           ),
         ],
       }),
@@ -307,14 +307,14 @@ export default class M extends Migration<never, End> {
       this.addUnique({
         schema: 'public',
         table: 'Owner',
-        constraint: 'Owner_userId_key',
-        columns: ['userId'],
+        constraint: 'Owner_nid_key',
+        columns: ['nid'],
       }),
       this.addUnique({
         schema: 'public',
         table: 'Owner',
-        constraint: 'Owner_nid_key',
-        columns: ['nid'],
+        constraint: 'Owner_userId_key',
+        columns: ['userId'],
       }),
       this.addUnique({
         schema: 'public',
@@ -337,14 +337,20 @@ export default class M extends Migration<never, End> {
       this.addUnique({
         schema: 'public',
         table: 'User',
+        constraint: 'User_phone_key',
+        columns: ['phone'],
+      }),
+      this.addUnique({
+        schema: 'public',
+        table: 'User',
         constraint: 'User_username_key',
         columns: ['username'],
       }),
       this.addUnique({
         schema: 'public',
-        table: 'User',
-        constraint: 'User_phone_key',
-        columns: ['phone'],
+        table: 'Vet',
+        constraint: 'Vet_userId_key',
+        columns: ['userId'],
       }),
       this.createIndex({
         schema: 'public',
@@ -381,6 +387,12 @@ export default class M extends Migration<never, End> {
         table: 'MedicalRecord',
         index: 'MedicalRecord_appointmentID_idx_425e9f33',
         columns: ['appointmentID'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'Patient',
+        index: 'Patient_clinicId_idx_8f933800',
+        columns: ['clinicId'],
       }),
       this.createIndex({
         schema: 'public',
@@ -486,6 +498,15 @@ export default class M extends Migration<never, End> {
         schema: 'public',
         table: 'Patient',
         foreignKey: {
+          name: 'Patient_clinicId_fkey',
+          columns: ['clinicId'],
+          references: { schema: 'public', table: 'Clinic', columns: ['id'] },
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'Patient',
+        foreignKey: {
           name: 'Patient_ownerId_fkey',
           columns: ['ownerId'],
           references: { schema: 'public', table: 'Owner', columns: ['id'] },
@@ -498,6 +519,15 @@ export default class M extends Migration<never, End> {
           name: 'Vet_clinicId_fkey',
           columns: ['clinicId'],
           references: { schema: 'public', table: 'Clinic', columns: ['id'] },
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'Vet',
+        foreignKey: {
+          name: 'Vet_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'User', columns: ['id'] },
         },
       }),
       this.addForeignKey({

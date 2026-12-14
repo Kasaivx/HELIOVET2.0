@@ -477,6 +477,21 @@
                   "namespace": "public"
                 }
               },
+              "patients": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "clinicId"
+                  ]
+                },
+                "to": {
+                  "model": "Patient",
+                  "namespace": "public"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -930,6 +945,13 @@
                   "kind": "scalar"
                 }
               },
+              "gnid": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1011,6 +1033,9 @@
                 "address": {
                   "column": "address"
                 },
+                "gnid": {
+                  "column": "gnid"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -1037,9 +1062,9 @@
           "Patient": {
             "fields": {
               "age": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -1047,6 +1072,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "clinicId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -1122,6 +1154,22 @@
                   "namespace": "public"
                 }
               },
+              "clinic": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "clinicId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Clinic",
+                  "namespace": "public"
+                }
+              },
               "owner": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1146,6 +1194,9 @@
                 },
                 "breed": {
                   "column": "breed"
+                },
+                "clinicId": {
+                  "column": "clinicId"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -2343,6 +2394,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "gnid": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -2416,6 +2472,11 @@
                 },
                 {
                   "columns": [
+                    "gnid"
+                  ]
+                },
+                {
+                  "columns": [
                     "userId"
                   ]
                 }
@@ -2424,13 +2485,18 @@
             "Patient": {
               "columns": {
                 "age": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": true
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 },
                 "breed": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "clinicId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "nullable": false
                 },
                 "createdAt": {
@@ -2482,6 +2548,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "Patient_clinicId_idx_8f933800"
+                  },
+                  "source": {
+                    "columns": [
+                      "clinicId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Patient"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Clinic"
+                  }
+                },
+                {
+                  "index": {
                     "name": "Patient_ownerId_idx_e2d0c1ef"
                   },
                   "name": "Patient_ownerId_fkey",
@@ -2502,6 +2587,14 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "clinicId"
+                  ],
+                  "name": "Patient_clinicId_idx_8f933800",
+                  "prefix": "Patient_clinicId_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "ownerId"
@@ -2946,7 +3039,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fe18beead15f1d9457eb9519ab6477c5472d5abe20b40a66116cba9f4f9622a5"
+    "storageHash": "54349ddc79934760a49e5935f2440549094087e991c7361300271238309a9c63"
   },
   "execution": {
     "executionHash": "1119e2c58e6333d55f88f4b9fdaa625c9fb59a4390a104aacf72bda74c67a8c1",

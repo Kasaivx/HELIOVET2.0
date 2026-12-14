@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'fe18beead15f1d9457eb9519ab6477c5472d5abe20b40a66116cba9f4f9622a5'>;
+  StorageHashBase<'54349ddc79934760a49e5935f2440549094087e991c7361300271238309a9c63'>;
 export type ExecutionHash =
   ExecutionHashBase<'1119e2c58e6333d55f88f4b9fdaa625c9fb59a4390a104aacf72bda74c67a8c1'>;
 export type ProfileHash =
@@ -398,10 +398,11 @@ export namespace Models {
     status: FieldOutputTypes['public']['Clinic']['status'];
     userId: FieldOutputTypes['public']['Clinic']['userId'];
     location: public_Location | null;
+    patients: public_Patient[];
     user: public_User;
     vets: public_Vet[];
     workingSchedules: public_WorkingSchedule[];
-    readonly [RelationKeys]?: 'location' | 'user' | 'vets' | 'workingSchedules';
+    readonly [RelationKeys]?: 'location' | 'patients' | 'user' | 'vets' | 'workingSchedules';
   };
   export type public_InvLog = {
     action: FieldOutputTypes['public']['InvLog']['action'];
@@ -442,6 +443,7 @@ export namespace Models {
   };
   export type public_Owner = {
     address: FieldOutputTypes['public']['Owner']['address'];
+    gnid: FieldOutputTypes['public']['Owner']['gnid'];
     id: FieldOutputTypes['public']['Owner']['id'];
     isGuest: FieldOutputTypes['public']['Owner']['isGuest'];
     name: FieldOutputTypes['public']['Owner']['name'];
@@ -455,6 +457,7 @@ export namespace Models {
   export type public_Patient = {
     age: FieldOutputTypes['public']['Patient']['age'];
     breed: FieldOutputTypes['public']['Patient']['breed'];
+    clinicId: FieldOutputTypes['public']['Patient']['clinicId'];
     createdAt: FieldOutputTypes['public']['Patient']['createdAt'];
     cuid: FieldOutputTypes['public']['Patient']['cuid'];
     id: FieldOutputTypes['public']['Patient']['id'];
@@ -463,8 +466,9 @@ export namespace Models {
     species: FieldOutputTypes['public']['Patient']['species'];
     updatedAt: FieldOutputTypes['public']['Patient']['updatedAt'];
     appointments: public_Appointment[];
+    clinic: public_Clinic;
     owner: public_Owner;
-    readonly [RelationKeys]?: 'appointments' | 'owner';
+    readonly [RelationKeys]?: 'appointments' | 'clinic' | 'owner';
   };
   export type public_Product = {
     cuid: FieldOutputTypes['public']['Product']['cuid'];
@@ -1071,6 +1075,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly gnid: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1115,6 +1125,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
                 { readonly columns: readonly ['nid'] },
+                { readonly columns: readonly ['gnid'] },
                 { readonly columns: readonly ['userId'] },
               ];
               indexes: readonly [];
@@ -1137,14 +1148,20 @@ type ContractBase = Omit<
             readonly Patient: {
               columns: {
                 readonly age: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly breed: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly clinicId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -1201,6 +1218,12 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['cuid'] }];
               indexes: readonly [
                 {
+                  readonly name: 'Patient_clinicId_idx_8f933800';
+                  readonly prefix: 'Patient_clinicId_idx';
+                  readonly columns: readonly ['clinicId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'Patient_ownerId_idx_e2d0c1ef';
                   readonly prefix: 'Patient_ownerId_idx';
                   readonly columns: readonly ['ownerId'];
@@ -1208,6 +1231,18 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Patient';
+                    readonly columns: readonly ['clinicId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Clinic';
+                    readonly columns: readonly ['id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -1781,6 +1816,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['clinicId'];
                 };
               };
+              readonly patients: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Patient';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clinicId'];
+                };
+              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -2053,6 +2099,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly gnid: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -2105,6 +2155,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly address: { readonly column: 'address' };
+                readonly gnid: { readonly column: 'gnid' };
                 readonly id: { readonly column: 'id' };
                 readonly isGuest: { readonly column: 'isGuest' };
                 readonly name: { readonly column: 'name' };
@@ -2117,12 +2168,16 @@ type ContractBase = Omit<
           readonly Patient: {
             readonly fields: {
               readonly age: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly breed: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly clinicId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
@@ -2173,6 +2228,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['patientID'];
                 };
               };
+              readonly clinic: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Clinic';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clinicId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly owner: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2192,6 +2259,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly age: { readonly column: 'age' };
                 readonly breed: { readonly column: 'breed' };
+                readonly clinicId: { readonly column: 'clinicId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly cuid: { readonly column: 'cuid' };
                 readonly id: { readonly column: 'id' };
