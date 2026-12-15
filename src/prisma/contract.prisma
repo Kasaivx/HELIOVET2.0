@@ -70,6 +70,7 @@ model Vet {
   clinicId     Int?
   fullName     String
   licenseUrl   String
+  nid          String @unique
   phone        String
   userId       Int?          @unique(map: "Vet_userId_key")
   appointments Appointment[]

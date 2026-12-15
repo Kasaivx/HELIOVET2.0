@@ -1,0 +1,49 @@
+[
+  {
+    "id": "alterNullability.dropNotNull.Vet.nid",
+    "label": "Drop NOT NULL on \"Vet\".\"nid\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "nid",
+        "table": "Vet"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"nid\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Vet",
+          "nid"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"nid\" on \"Vet\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"nid\"",
+        "sql": "ALTER TABLE \"public\".\"Vet\" ALTER COLUMN \"nid\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"nid\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Vet",
+          "nid",
+          "YES"
+        ]
+      }
+    ]
+  }
+]

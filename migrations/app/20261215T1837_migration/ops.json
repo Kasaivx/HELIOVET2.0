@@ -1,0 +1,62 @@
+[
+  {
+    "id": "column.public.Vet.nid",
+    "label": "Add column \"nid\" to \"Vet\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "nid",
+        "table": "Vet"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"nid\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Vet",
+          "nid"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"nid\" on \"Vet\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"nid\"",
+        "sql": "ALTER TABLE \"public\".\"Vet\" ADD COLUMN \"nid\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"nid\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Vet",
+          "nid"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"nid\" on \"Vet\""
+        }
+      },
+      {
+        "description": "verify column \"nid\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Vet",
+          "nid",
+          "text"
+        ]
+      }
+    ]
+  }
+]

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'54349ddc79934760a49e5935f2440549094087e991c7361300271238309a9c63'>;
+  StorageHashBase<'b22c064f21f6158a744df86bb95e1a952a70bce7c4f00fa78c7f7c25fa17d873'>;
 export type ExecutionHash =
   ExecutionHashBase<'1119e2c58e6333d55f88f4b9fdaa625c9fb59a4390a104aacf72bda74c67a8c1'>;
 export type ProfileHash =
@@ -502,6 +502,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['Vet']['id'];
     isSuper: FieldOutputTypes['public']['Vet']['isSuper'];
     licenseUrl: FieldOutputTypes['public']['Vet']['licenseUrl'];
+    nid: FieldOutputTypes['public']['Vet']['nid'];
     phone: FieldOutputTypes['public']['Vet']['phone'];
     userId: FieldOutputTypes['public']['Vet']['userId'];
     appointments: public_Appointment[];
@@ -1431,6 +1432,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nid: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly phone: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1446,6 +1453,7 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id']; readonly name: 'Vet_pkey' };
               uniques: readonly [
+                { readonly columns: readonly ['nid'] },
                 { readonly columns: readonly ['userId']; readonly name: 'Vet_userId_key' },
               ];
               indexes: readonly [
@@ -2447,6 +2455,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly nid: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly phone: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2511,6 +2523,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly isSuper: { readonly column: 'isSuper' };
                 readonly licenseUrl: { readonly column: 'licenseUrl' };
+                readonly nid: { readonly column: 'nid' };
                 readonly phone: { readonly column: 'phone' };
                 readonly userId: { readonly column: 'userId' };
               };

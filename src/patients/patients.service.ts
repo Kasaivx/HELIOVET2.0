@@ -17,7 +17,7 @@ async getPatient(userId:number){
 
     try{
 
-    const getfunc = await this.PrismaService.db.orm.public.Patient.where((c)=>c.clinic.some((u)=>u.user.some({id:userId}),),).select('petName',"age","breed","species","createdAt").include("owner",(owner)=> owner.select("name","isGuest")).all()
+    const getfunc = await this.PrismaService.db.orm.public.Patient.where((c)=>c.clinic.some((u)=>u.user.some({id:userId}),),).select('cuid','petName',"age","breed","species","createdAt").include("owner",(owner)=> owner.select("name","isGuest")).all()
 
 
 console.log("RESULT:", getfunc);
@@ -40,7 +40,7 @@ console.log(userId,userId)
 
 async getProfiles(cuid:string,userId:number){
 try{
-    const getprofilefunc = await this.PrismaService.db.orm.public.Patient.where({ cuid: cuid }).where((c)=> c.clinic.some((u)=> u.user.some({id:userId}))).select("petName","age","species","breed","createdAt").include("owner",(owner)=> owner.select("name","phone","address","isGuest","nid")).first()
+    const getprofilefunc = await this.PrismaService.db.orm.public.Patient.where({ cuid: cuid }).where((c)=> c.clinic.some((u)=> u.user.some({id:userId}))).select("cuid","petName","age","species","breed","createdAt").include("owner",(owner)=> owner.select("name","phone","address","isGuest","nid")).first()
 
 if (!getprofilefunc){
     throw new NotFoundException('no patients was found')   
@@ -127,7 +127,7 @@ return {message:"patient was created succufully",
 async deletePatinte (cuid:string,userId:number){
 
 
-const del =  this.PrismaService.db.orm.public.Patient.where({cuid}).where((c)=> c.clinic.some((u)=> u.user.some({id:userId}),),).delete();
+    const del = await this.PrismaService.db.orm.public.Patient.where({cuid}).where((c)=> c.clinic.some((u)=> u.user.some({id:userId}),),).delete();
 
 return {message:"patient was deleted succfully",del}
 

@@ -1517,6 +1517,13 @@
                   "kind": "scalar"
                 }
               },
+              "nid": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "phone": {
                 "nullable": false,
                 "type": {
@@ -1615,6 +1622,9 @@
                 },
                 "licenseUrl": {
                   "column": "licenseUrl"
+                },
+                "nid": {
+                  "column": "nid"
                 },
                 "phone": {
                   "column": "phone"
@@ -2815,6 +2825,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "nid": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "phone": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2887,6 +2902,11 @@
                 "name": "Vet_pkey"
               },
               "uniques": [
+                {
+                  "columns": [
+                    "nid"
+                  ]
+                },
                 {
                   "columns": [
                     "userId"
@@ -3039,7 +3059,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "54349ddc79934760a49e5935f2440549094087e991c7361300271238309a9c63"
+    "storageHash": "b22c064f21f6158a744df86bb95e1a952a70bce7c4f00fa78c7f7c25fa17d873"
   },
   "execution": {
     "executionHash": "1119e2c58e6333d55f88f4b9fdaa625c9fb59a4390a104aacf72bda74c67a8c1",

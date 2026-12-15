@@ -99,6 +99,7 @@ const clinicLocation = await tx.orm.public.Location.create({
 
 const vet = await tx.orm.public.Vet.create({
    fullName:VI.fullname,
+   nid:VnanoidGEN(),
    phone:VI.phone,
    clinicId:clinic.id,
    userId:user.id,

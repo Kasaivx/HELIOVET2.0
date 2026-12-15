@@ -4,12 +4,8 @@ import { AddPatientDTO, Editpatinet } from './patients.dto.js';
 import { authJwtGuard } from '../auth/jwt-auth.guard.js';
 import { CurrentUser  } from '../auth/cud.js'
 
- interface AuthenticatedRequest extends Request {
-  user: {
-    user: number;
-    role: string;
-  };
-}
+ 
+
 @Controller('patients')
 @UseGuards(authJwtGuard)
 export class PatientsController {

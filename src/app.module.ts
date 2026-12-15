@@ -5,6 +5,7 @@ import { PrismaService } from './prisma/prisma.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { PatientsModule } from './patients/patients.module.js';
+import { AppoinmentsModule } from './appoinments/appoinments.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -17,6 +18,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'heliovet-2.0',
     }),
     PatientsModule,
+    AppoinmentsModule,
   ],
   controllers: [],
   providers: []
