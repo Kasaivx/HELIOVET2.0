@@ -17,8 +17,8 @@ export class AppoinmentsController {
   }
 
   @Get()
-  findAll() {
-    return this.appoinmentsService.findAll();
+  findAll(@CurrentUser('user') userId:number,) {
+    return this.appoinmentsService.getAppointments(userId);
   }
 
   @Get(':cuid')

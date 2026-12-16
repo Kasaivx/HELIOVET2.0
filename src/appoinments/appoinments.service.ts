@@ -17,6 +17,8 @@ if(!userCheck){
 }
 
 
+
+
 const date = new Date(dto.date)
 
 if (isNaN(date.getTime())) {
@@ -43,7 +45,11 @@ if (!findById){
 const PID = findByCuid.id
 const VID = findById!.id
 
+if (!findByCuid.clinicId || findById.clinicId !== userCheck.id ) {
 
+  throw new NotFoundException()
+
+}
 
 const newAppointment = await this.PrismaService.db.orm.public.Appointment.create({
 date:date,
@@ -58,8 +64,18 @@ status:'CONFIRMED',
 return {message:"appoinment was created succfully",newAppointment}
   }
 
-  findAll() {
-    return `This action returns all appoinments`;
+  async getAppointments(userId:number) {
+
+    const checkID = await this.PrismaService.db.orm.public.Clinic.where({userId:userId}).first()
+if (!checkID){
+
+  throw new NotFoundException()
+}
+
+
+const appoinResult = await this.PrismaService.db.orm.public.Appointment.where((l)=> l.vet.some((v)=> v.clinic.some({userId:userId}),),).all();
+
+return appoinResult;
   }
 
   findOne(cuid: string) {
